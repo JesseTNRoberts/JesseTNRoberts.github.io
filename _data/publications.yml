@@ -1,12 +1,12 @@
 # Generated from Google Scholar by scripts/update_stats.rb (daily via GitHub Actions).
 # Don't edit by hand. To fix a paper, edit it on your Scholar profile.
 profile: https://scholar.google.com/citations?user=Bj9GEfkAAAAJ
-updated: '2026-11-24T20:42:58Z'
+updated: '2026-11-30T23:28:24Z'
 metrics:
   since: 2021
   citations:
-    all: 210
-    since: 206
+    all: 211
+    since: 207
   h_index:
     all: 8
     since: 8
@@ -27,7 +27,7 @@ citations_by_year:
 - year: 2025
   citations: 80
 - year: 2026
-  citations: 92
+  citations: 93
 papers:
 - title: Augmenting LLM-Based Agents for Improved Performance in Pentesting and Commissioning
     Operational Technology in Critical Infrastructure
@@ -252,7 +252,7 @@ papers:
   authors: J Roberts
   venue: 2024 International Joint Conference on Neural Networks (IJCNN), 1--8
   year: 2023
-  cited_by: 69
+  cited_by: 70
   url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:Tyk-4Ss8FVUC
 - title: Finding an Equilibrium in the Traveler's Dilemma with Fuzzy Weak Domination
   authors: J Roberts
