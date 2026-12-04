@@ -25,7 +25,10 @@ h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;font-weight:600;letter-spac
 .btn.go{background:var(--blue);border-color:var(--blue);color:#fff}
 .btn.stop{background:var(--orange);border-color:var(--orange);color:#fff}
 .btn:disabled{opacity:.45;cursor:default}
-select{height:44px;border-radius:8px;border:1.5px solid var(--rule);background:#fff;padding:0 10px}
+.seg{display:inline-flex;border:1.5px solid var(--rule);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{height:41px;padding:0 12px;border:0;background:none;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--rule)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stat b{display:block;font:600 26px/1.1 'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
@@ -54,8 +57,8 @@ select{height:44px;border-radius:8px;border:1.5px solid var(--rule);background:#
       <div class="kick" id="learnH">Learning</div>
       <div class="ctl">
         <button type="button" class="btn go" id="run">Start learning</button>
-        <label class="mono" style="font-size:13px;color:var(--cap)" for="speed">Speed</label>
-        <select id="speed"><option value="5">Slow</option><option value="20" selected>Normal</option><option value="80">Fast</option><option value="0">As fast as possible</option></select>
+        <span class="mono" id="speedLbl" style="font-size:13px;color:var(--cap)">Speed</span>
+        <div class="seg" id="speed" role="group" aria-labelledby="speedLbl"><button type="button" data-gps="5" aria-pressed="false">Slow</button><button type="button" data-gps="20" aria-pressed="true">Normal</button><button type="button" data-gps="80" aria-pressed="false">Fast</button><button type="button" data-gps="0" aria-pressed="false">Fastest</button></div>
         <button type="button" class="btn" id="reset">Reset to a blank network</button>
       </div>
       <div class="stats">
@@ -343,6 +346,7 @@ function playVs(T, opponent, n, rand) { // net alternates X and O; returns {w,d,
   return r;
 }
 
+if (typeof module !== "undefined") module.exports = { makeTrainer, buildTests, scoreTests, playVs, winner, legal, perfectMoves, mulberry32 };
 
 // ---------- demo worker: train on demand, report stats, answer play queries ----------
 let lastGame = null, lastSent = 0, T, tests, evalRand, gps = 20, running = false, credit = 0, last = 0, nextEval = 0, lastTick = 0;
@@ -536,7 +540,10 @@ function setRunning(r) {
   else { $('bstat').textContent = ''; newGame(); }
 }
 $('run').onclick = () => setRunning(!running);
-$('speed').onchange = e => W.postMessage({ cmd: 'speed', gps: +e.target.value });
+$('speed').querySelectorAll('button').forEach(b => b.onclick = () => {
+  $('speed').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  W.postMessage({ cmd: 'speed', gps: +b.dataset.gps });
+});
 $('reset').onclick = () => { setRunning(false); hist = []; draw(); W.postMessage({ cmd: 'reset', seed: Math.floor(Math.random() * 1e9) }); setTimeout(newGame, 50); };
 
 W.postMessage({ cmd: 'speed', gps: 20 });
