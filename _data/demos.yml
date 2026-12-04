@@ -43,3 +43,10 @@
   url: /assets/demonstrations/operator_norm_3d_power_iteration.html
   description: A 3×3 matrix turns a sphere into an ellipsoid while power iteration homes in on the maximum stretch.
   topics: [linear algebra, operator norm]
+
+- id: tictactoe-self-play
+  title: Teach a Computer Tic-Tac-Toe
+  url: /assets/demonstrations/tic-tac-toe-learner.html
+  description: A neural network learns tic-tac-toe in your browser by playing against itself. Start and pause it, watch it learn to take wins and block, and play it whenever it is paused.
+  courses: [AI4200]
+  topics: [reinforcement learning, self-play]

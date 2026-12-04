@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teach a computer tic-tac-toe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBFBFA;--ink:#16181D;--mute:#4E5360;--cap:#5A5F6B;--rule:#DADDE2;--blue:#2557D6;--blueT:#DCE5FA;--blueD:#1B3F9E;--orange:#C2510F;--orangeT:#FBE3D2;--orangeD:#8A3A0A;--card:#FFFFFF}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,48px) clamp(16px,4vw,40px) 48px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;font-weight:600;letter-spacing:-.01em;margin:0}
+.sub{color:var(--mute);font-size:clamp(16px,1.8vw,19px);margin:8px 0 0}
+.kick{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:1px;color:var(--cap);text-transform:uppercase}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;margin-top:28px}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.btn{height:44px;padding:0 18px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;cursor:pointer;font-weight:600}
+.btn.go{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.stop{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+select{height:44px;border-radius:8px;border:1.5px solid var(--rule);background:#fff;padding:0 10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat b{display:block;font:600 26px/1.1 'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="kick">Demo · reinforcement learning</div>
+  <h1>Teach a computer tic-tac-toe</h1>
+  <p class="sub">A neural network learns by playing against itself. Nobody tells it the rules. It only gets +1 for three in a row.</p>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="learnH">
+      <style>
+      .fig{position:relative;height:330px;margin-top:10px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+      .mini{position:absolute;right:18px;bottom:44px;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:6px;box-shadow:0 2px 8px rgb(0 0 0/.06);opacity:0;transition:opacity .3s}.mini.on{opacity:1}
+      .minib{display:grid;grid-template-columns:repeat(3,40px);gap:2px;background:var(--ink)}.minib div{height:40px;background:#fff;display:flex;align-items:center;justify-content:center;font:600 24px/1 'IBM Plex Sans',sans-serif}.minib .q{font:500 10px/1 'IBM Plex Mono',monospace;color:var(--cap)}.minib .qb{font:600 10px/1 'IBM Plex Mono',monospace;color:var(--blueD);background:var(--blueT)}
+      .minib .X{color:var(--blue)}.minib .O{color:var(--orange)}.minib .wX{background:var(--blueT)}.minib .wO{background:var(--orangeT)}
+      .minil{font:11px/1.2 'IBM Plex Mono',monospace;color:var(--cap);margin-top:4px;width:124px}
+      .key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:8px}
+      .key span::before{content:"";display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+      .key .dash::before{background:none;border-top:2px dashed var(--ink);height:0}
+      </style>
+      <div class="kick" id="learnH">Learning</div>
+      <div class="ctl">
+        <button type="button" class="btn go" id="run">Start learning</button>
+        <label class="mono" style="font-size:13px;color:var(--cap)" for="speed">Speed</label>
+        <select id="speed"><option value="5">Slow</option><option value="20" selected>Normal</option><option value="80">Fast</option><option value="0">As fast as possible</option></select>
+        <button type="button" class="btn" id="reset">Reset to a blank network</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sGames">0</b><span>games against itself</span></div>
+        <div class="stat"><b id="sTake" style="color:var(--blue)">–</b><span>takes a win it has</span></div>
+        <div class="stat"><b id="sBlock" style="color:var(--orange)">–</b><span>blocks your threat</span></div>
+        <div class="stat"><b id="sDraw">–</b><span>ties a perfect player</span></div>
+      </div>
+      <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Chart of the three skills over practice games"></svg>
+        <div class="mini" id="miniWrap" aria-hidden="true"><div class="minib" id="mini"></div><div class="minil" id="miniL">self-play</div><div class="minil">numbers show its predicted reward</div></div></div>
+      <div class="key">
+        <span style="--c:var(--blue)">takes an open win</span>
+        <span style="--c:var(--orange)">blocks a single threat</span>
+        <span style="--c:var(--ink)">ties a perfect player</span>
+        <span class="dash">a perfect player scores 100% on all three</span>
+      </div>
+      <p class="mono" id="explore" style="font-size:13px;color:var(--cap);margin:10px 0 0">Random moves while exploring 100%</p>
+    </section>
+
+    <section class="card" aria-labelledby="boardH">
+      <style>
+      .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--ink);width:min(100%,330px);margin:12px auto 0;aspect-ratio:1}
+      .board button{border:0;background:#fff;font:600 clamp(36px,7vw,58px)/1 'IBM Plex Sans',sans-serif;cursor:pointer;position:relative;padding:0}
+      .board button:disabled{cursor:default}
+      .board .X{color:var(--blue)}.board .O{color:var(--orange)}
+      .board .win{background:var(--blueT)}.board .lose{background:var(--orangeT)}
+      .board small{position:absolute;right:6px;bottom:4px;font:500 13px/1 'IBM Plex Mono',monospace;color:var(--cap)}
+      .board .best small{color:var(--blueD);font-weight:600}
+      .board.pv small{position:static;font-size:clamp(15px,2.6vw,22px)}.board.pv .best{background:var(--blueT)}
+      .bstat{text-align:center;font-weight:600;font-size:18px;min-height:28px;margin-top:12px}
+      .row2{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+      .chk{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);justify-content:center;margin-top:10px}
+      .chk input{width:20px;height:20px}
+      </style>
+      <div class="kick" id="boardH">The board</div>
+      <p id="mode" style="margin:6px 0 0;color:var(--mute);font-size:15px">Press <b>Start learning</b> to watch it practice, or play the blank network now.</p>
+      <div class="board" id="board" role="group" aria-label="Tic-tac-toe board"></div>
+      <div class="bstat" id="bstat" aria-live="polite"></div>
+      <div class="row2" id="playCtl">
+        <button type="button" class="btn" id="newGame">New game</button>
+        <button type="button" class="btn" id="side">Let it go first</button>
+      </div>
+      <p class="chk" style="margin:10px 0 0">Before each of its moves it shows its predicted reward for every square</p>
+      <label class="chk"><input type="checkbox" id="showQ"> Also show its scores on your turn</label>
+      <p class="mono" id="tally" style="text-align:center;font-size:13px;color:var(--cap);margin:8px 0 0">You 0 · Network 0 · Ties 0</p>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:24px" aria-labelledby="howH">
+    <style>
+    .model{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start;margin-top:12px}
+    @media (max-width:640px){.model{grid-template-columns:minmax(0,1fr)}.model a.tc{justify-self:center}}
+    .model a.tc{display:block;border:1px solid var(--rule);border-radius:10px;overflow:hidden;width:150px}
+    .model a.tc img{display:block;width:100%;height:auto}
+    .model a.tc:hover{border-color:var(--blue)}
+    .tcbtn{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:8px;background:var(--blue);color:#fff;font-weight:600;text-decoration:none;margin-top:14px}
+    </style>
+    <div class="kick" id="howH">The model</div>
+    <div class="model">
+      <a class="tc" href="https://www.jessetnroberts.com/torch-canvas/?open=tictactoe_dqn" target="_blank" rel="noopener"><img alt="Torch Canvas diagram of the network: 9 board numbers in, Linear 9 to 128, SiLU, Linear 128 to 128, SiLU, Linear 128 to 9, 9 scores out." src="data:image/png;base64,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"></a>
+      <div>
+        <ul style="margin:0;padding-left:20px;color:var(--mute)">
+          <li>In goes the board as 9 numbers, +1 mine, −1 theirs, 0 empty</li>
+          <li>Out comes a score for each square, and it plays the highest one</li>
+          <li>Two hidden layers of 128 with SiLU, 18,953 weights in all</li>
+          <li>It plays both sides, and after each move it nudges its weights toward a better guess</li>
+          <li>At first most moves are random so it can explore, and that drops to 10% over 5,000 games</li>
+          <li>Everything runs in your browser. Close the tab and it forgets</li>
+        </ul>
+        <a class="tcbtn" href="https://www.jessetnroberts.com/torch-canvas/?open=tictactoe_dqn" target="_blank" rel="noopener">Open this model in Torch Canvas</a>
+        <p style="margin:8px 0 0;font-size:14px;color:var(--cap)">See the layers, the PyTorch code and how the signal flows through it</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script id="core" type="text/plain">
+// Self-play DQN for tic-tac-toe, plain JS (no libraries).
+// Same method as the AI 4200 lecture: one Q-network plays both sides (board sign-flipped for O),
+// target q = r if the move ended the game, else q = -gamma * max Q_frozen(s'), loss (Q(s,a) - q)^2,
+// replay memory, frozen copy synced every SYNC_EVERY updates.
+
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+function winner(b) {
+  for (const [i, j, k] of LINES) if (b[i] !== 0 && b[i] === b[j] && b[j] === b[k]) return b[i];
+  return 0;
+}
+function legal(b) { const m = []; for (let i = 0; i < 9; i++) if (b[i] === 0) m.push(i); return m; }
+
+// ---------- seeded RNG ----------
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// ---------- MLP 9 -> H -> H -> 9, SiLU ----------
+function makeNet(H, rand) {
+  const he = (fanIn, n) => { const a = new Float32Array(n); const s = Math.sqrt(2 / fanIn);
+    for (let i = 0; i < n; i++) { // Box-Muller
+      const u = rand() || 1e-9, v = rand(); a[i] = s * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+    return a; };
+  return { H, W1: he(9, H * 9), b1: new Float32Array(H), W2: he(H, H * H), b2: new Float32Array(H),
+           W3: he(H, 9 * H).map(x => x * 0.1), b3: new Float32Array(9) };
+}
+function cloneNet(n) {
+  return { H: n.H, W1: n.W1.slice(), b1: n.b1.slice(), W2: n.W2.slice(), b2: n.b2.slice(), W3: n.W3.slice(), b3: n.b3.slice() };
+}
+function copyInto(dst, src) { for (const k of ["W1","b1","W2","b2","W3","b3"]) dst[k].set(src[k]); }
+
+const sig = x => 1 / (1 + Math.exp(-x));
+
+// forward; if cache given, stores pre/post activations
+function forward(net, x, out, cache) {
+  const H = net.H, { W1, b1, W2, b2, W3, b3 } = net;
+  const z1 = cache ? cache.z1 : new Float32Array(H), a1 = cache ? cache.a1 : new Float32Array(H);
+  const z2 = cache ? cache.z2 : new Float32Array(H), a2 = cache ? cache.a2 : new Float32Array(H);
+  for (let i = 0; i < H; i++) { let s = b1[i]; const r = i * 9;
+    for (let j = 0; j < 9; j++) if (x[j] !== 0) s += W1[r + j] * x[j];
+    z1[i] = s; a1[i] = s * sig(s); }
+  for (let i = 0; i < H; i++) { let s = b2[i]; const r = i * H;
+    for (let j = 0; j < H; j++) s += W2[r + j] * a1[j];
+    z2[i] = s; a2[i] = s * sig(s); }
+  for (let i = 0; i < 9; i++) { let s = b3[i]; const r = i * H;
+    for (let j = 0; j < H; j++) s += W3[r + j] * a2[j];
+    out[i] = s; }
+  return out;
+}
+
+function makeTrainer(opts = {}) {
+  const o = Object.assign({ H: 64, gamma: 0.95, batch: 64, lr: 1e-3, syncEvery: 500, memory: 50000,
+                            exploreStart: 1.0, exploreEnd: 0.1, exploreGames: 3000, seed: 0 }, opts);
+  const rand = mulberry32(o.seed + 12345);
+  const net = makeNet(o.H, rand), frozen = cloneNet(net);
+  const H = o.H;
+  // Adam state
+  const keys = ["W1","b1","W2","b2","W3","b3"];
+  const grad = {}, m = {}, v = {};
+  for (const k of keys) { grad[k] = new Float32Array(net[k].length); m[k] = new Float32Array(net[k].length); v[k] = new Float32Array(net[k].length); }
+  let adamT = 0;
+  // replay memory: s (9), a, r, s2 (9), done, legal mask of s2 (9)
+  const M = o.memory;
+  const memS = new Int8Array(M * 9), memS2 = new Int8Array(M * 9), memA = new Uint8Array(M), memR = new Float32Array(M), memDone = new Uint8Array(M);
+  let memN = 0, memPos = 0;
+  const cache = { z1: new Float32Array(H), a1: new Float32Array(H), z2: new Float32Array(H), a2: new Float32Array(H) };
+  const q = new Float32Array(9), x = new Float32Array(9), dz2 = new Float32Array(H), dz1 = new Float32Array(H), da1 = new Float32Array(H);
+  let games = 0, updates = 0, lastLoss = 0;
+
+  function view(b, p, dst) { for (let i = 0; i < 9; i++) dst[i] = b[i] * p; return dst; }
+  function scores(b, p, model = net) { return Array.from(forward(model, view(b, p, x), new Float32Array(9))); }
+  function bestMove(b, p) {
+    forward(net, view(b, p, x), q); let best = -1, bv = -Infinity;
+    for (let i = 0; i < 9; i++) if (b[i] === 0 && q[i] > bv) { bv = q[i]; best = i; }
+    return best;
+  }
+  function epsilon() {
+    const f = Math.min(1, games / o.exploreGames);
+    return o.exploreStart + f * (o.exploreEnd - o.exploreStart);
+  }
+  function remember(s, a, r, s2, done) {
+    memS.set(s, memPos * 9); memS2.set(s2, memPos * 9); memA[memPos] = a; memR[memPos] = r; memDone[memPos] = done ? 1 : 0;
+    memPos = (memPos + 1) % M; memN = Math.min(memN + 1, M);
+  }
+  function update() {
+    if (memN < o.batch) return;
+    for (const k of keys) grad[k].fill(0);
+    let loss = 0;
+    const { W2, W3 } = net;
+    for (let n = 0; n < o.batch; n++) {
+      const idx = Math.floor(rand() * memN);
+      // target
+      let target = memR[idx];
+      if (!memDone[idx]) {
+        for (let i = 0; i < 9; i++) x[i] = memS2[idx * 9 + i];
+        forward(frozen, x, q);
+        let mx = -Infinity; for (let i = 0; i < 9; i++) if (x[i] === 0 && q[i] > mx) mx = q[i];
+        target = -o.gamma * mx;
+      }
+      for (let i = 0; i < 9; i++) x[i] = memS[idx * 9 + i];
+      forward(net, x, q, cache);
+      const a = memA[idx];
+      const d = q[a] - target; loss += d * d;
+      const g = 2 * d / o.batch;
+      // output layer: only row a
+      grad.b3[a] += g;
+      const ra = a * H;
+      for (let j = 0; j < H; j++) {
+        grad.W3[ra + j] += g * cache.a2[j];
+        const z = cache.z2[j], s = sig(z);
+        dz2[j] = g * W3[ra + j] * (s * (1 + z * (1 - s)));
+      }
+      da1.fill(0);
+      for (let i = 0; i < H; i++) { const gi = dz2[i]; if (gi === 0) continue; grad.b2[i] += gi; const r = i * H;
+        for (let j = 0; j < H; j++) { grad.W2[r + j] += gi * cache.a1[j]; da1[j] += gi * W2[r + j]; } }
+      for (let i = 0; i < H; i++) { const z = cache.z1[i], s = sig(z); const gi = da1[i] * (s * (1 + z * (1 - s)));
+        grad.b1[i] += gi; const r = i * 9; for (let j = 0; j < 9; j++) if (x[j] !== 0) grad.W1[r + j] += gi * x[j]; }
+    }
+    // Adam
+    adamT++;
+    const b1c = 1 - Math.pow(0.9, adamT), b2c = 1 - Math.pow(0.999, adamT);
+    for (const k of keys) { const p = net[k], gk = grad[k], mk = m[k], vk = v[k];
+      for (let i = 0; i < p.length; i++) { const gi = gk[i];
+        mk[i] = 0.9 * mk[i] + 0.1 * gi; vk[i] = 0.999 * vk[i] + 0.001 * gi * gi;
+        p[i] -= o.lr * (mk[i] / b1c) / (Math.sqrt(vk[i] / b2c) + 1e-8); } }
+    updates++; lastLoss = loss / o.batch;
+    if (updates % o.syncEvery === 0) copyInto(frozen, net);
+  }
+  // one self-play training game; returns move list
+  function trainGame() {
+    const b = new Int8Array(9); let p = 1; const eps = epsilon(); const moves = [];
+    const s = new Int8Array(9), s2 = new Int8Array(9);
+    while (true) {
+      for (let i = 0; i < 9; i++) s[i] = b[i] * p;
+      const lm = legal(b);
+      const a = rand() < eps ? lm[Math.floor(rand() * lm.length)] : bestMove(b, p);
+      b[a] = p; moves.push(a);
+      const w = winner(b), full = lm.length === 1;
+      for (let i = 0; i < 9; i++) s2[i] = b[i] * -p;
+      remember(s, a, w !== 0 ? 1 : 0, s2, w !== 0 || full);
+      update();
+      if (w !== 0 || full) break;
+      p = -p;
+    }
+    games++;
+    return moves;
+  }
+  return { o, net, trainGame, bestMove, scores, epsilon, rand,
+           get games() { return games; }, get updates() { return updates; }, get loss() { return lastLoss; } };
+}
+
+// ---------- evaluation helpers ----------
+// perfect play value from the point of view of player p to move
+const mmMemo = new Map();
+function minimax(b, p) {
+  const key = b.join(",") + p;
+  if (mmMemo.has(key)) return mmMemo.get(key);
+  const w = winner(b); let val;
+  if (w !== 0) val = w * p; else { const lm = legal(b); if (!lm.length) val = 0; else {
+    val = -Infinity; for (const a of lm) { b[a] = p; val = Math.max(val, -minimax(b, -p)); b[a] = 0; } } }
+  mmMemo.set(key, val); return val;
+}
+function perfectMoves(b, p) {
+  const lm = legal(b); let best = -Infinity, out = [];
+  for (const a of lm) { b[a] = p; const v = -minimax(b, -p); b[a] = 0;
+    if (v > best) { best = v; out = [a]; } else if (v === best) out.push(a); }
+  return out;
+}
+// all reachable non-terminal positions with the player to move
+function allPositions() {
+  const seen = new Set(), out = [];
+  (function rec(b, p) { const key = b.join(","); if (seen.has(key)) return; seen.add(key);
+    if (winner(b) !== 0 || !legal(b).length) return; out.push({ b: b.slice(), p });
+    for (const a of legal(b)) { b[a] = p; rec(b, -p); b[a] = 0; } })(new Int8Array(9), 1);
+  return out;
+}
+function wins(b, p) { const out = []; for (const a of legal(b)) { b[a] = p; if (winner(b) === p) out.push(a); b[a] = 0; } return out; }
+function buildTests() {
+  const pos = allPositions(), take = [], block = [];
+  for (const { b, p } of pos) {
+    const mine = wins(b, p), theirs = wins(b, -p);
+    if (mine.length) take.push({ b, p, ok: mine });
+    else if (theirs.length === 1) block.push({ b, p, ok: theirs });
+  }
+  return { take, block };
+}
+function scoreTests(T, list) { let c = 0; for (const t of list) if (t.ok.includes(T.bestMove(t.b, t.p))) c++; return c / list.length; }
+function playVs(T, opponent, n, rand) { // net alternates X and O; returns {w,d,l}
+  const r = { w: 0, d: 0, l: 0 };
+  for (let g = 0; g < n; g++) {
+    const b = new Int8Array(9), me = g % 2 === 0 ? 1 : -1; let p = 1;
+    while (true) {
+      let a; if (p === me) a = T.bestMove(b, p);
+      else if (opponent === "random") { const lm = legal(b); a = lm[Math.floor(rand() * lm.length)]; }
+      else { const pm = perfectMoves(b, p); a = pm[Math.floor(rand() * pm.length)]; }
+      b[a] = p; const w = winner(b);
+      if (w !== 0) { if (w === me) r.w++; else r.l++; break; }
+      if (!legal(b).length) { r.d++; break; }
+      p = -p;
+    }
+  }
+  return r;
+}
+
+
+// ---------- demo worker: train on demand, report stats, answer play queries ----------
+let lastGame = null, lastSent = 0, T, tests, evalRand, gps = 20, running = false, credit = 0, last = 0, nextEval = 0, lastTick = 0;
+function evalNow() {
+  const vp = playVs(T, 'perfect', 100, evalRand), vr = playVs(T, 'random', 100, evalRand);
+  self.postMessage({ type: 'stats', games: T.games, take: scoreTests(T, tests.take), block: scoreTests(T, tests.block),
+    draw: vp.d / 100, lossPerfect: vp.l / 100, winRandom: vr.w / 100 });
+  nextEval = T.games + (T.games < 1000 ? 100 : T.games < 5000 ? 250 : 1000);
+}
+function reset(seed) {
+  T = makeTrainer({ seed, H: 128, exploreGames: 5000 }); evalRand = mulberry32(seed + 1);
+  if (!tests) tests = buildTests();
+  credit = 0; last = performance.now(); evalNow();
+  self.postMessage({ type: 'tick', games: 0, eps: T.epsilon() });
+}
+function loop() {
+  const now = performance.now();
+  if (running) {
+    const t0 = now;
+    if (gps > 0) { credit = Math.min(credit + (now - last) / 1000 * gps, 5);
+      while (credit >= 1 && performance.now() - t0 < 40) { lastGame = T.trainGame(); credit--; if (T.games >= nextEval) evalNow(); } }
+    else while (performance.now() - t0 < 40) { lastGame = T.trainGame(); if (T.games >= nextEval) evalNow(); }
+    if (lastGame && now - lastSent > 2600) { self.postMessage({ type: 'selfplay', games: T.games, moves: lastGame, qs: scoreGame(lastGame) }); lastSent = now; }
+    if (now - lastTick > 150) { self.postMessage({ type: 'tick', games: T.games, eps: T.epsilon() }); lastTick = now; }
+  }
+  last = now;
+  setTimeout(loop, running && gps === 0 ? 0 : 15);
+}
+function scoreGame(moves) { // the network's scores before each move, from the mover's point of view
+  const b = new Int8Array(9), qs = []; let p = 1;
+  for (const a of moves) { qs.push(T.scores(b, p).map(v => +v.toFixed(2))); b[a] = p; p = -p; }
+  return qs;
+}
+function sample() {
+  const me = T.games % 2 === 0 ? 1 : -1, b = new Int8Array(9), moves = []; let p = 1, result = 0, line = null;
+  while (true) {
+    let a; if (p === me) a = T.bestMove(b, p); else { const lm = legal(b); a = lm[Math.floor(Math.random() * lm.length)]; }
+    b[a] = p; moves.push(a); const w = winner(b);
+    if (w !== 0) { result = w === me ? 1 : -1; line = LINES.find(([i, j, k]) => b[i] && b[i] === b[j] && b[j] === b[k]); break; }
+    if (!legal(b).length) break; p = -p;
+  }
+  self.postMessage({ type: 'sample', games: T.games, me, moves, result, line });
+}
+self.onmessage = ({ data: m }) => {
+  if (m.cmd === 'init') { reset(m.seed); loop(); }
+  if (m.cmd === 'reset') { running = false; reset(m.seed); }
+  if (m.cmd === 'run') { running = true; last = performance.now(); }
+  if (m.cmd === 'pause') { running = false; self.postMessage({ type: 'tick', games: T.games, eps: T.epsilon() }); }
+  if (m.cmd === 'speed') gps = m.gps;
+  if (m.cmd === 'sample') sample();
+  if (m.cmd === 'move') { const b = Int8Array.from(m.board); self.postMessage({ type: 'move', a: T.bestMove(b, m.p), q: T.scores(b, m.p) }); }
+  if (m.cmd === 'scores') { const b = Int8Array.from(m.board); self.postMessage({ type: 'scores', q: T.scores(b, m.p) }); }
+};
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-US');
+const pct = x => x == null ? '–' : Math.round(x * 100) + '%';
+const LN = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const lineOf = b => LN.find(([i, j, k]) => b[i] && b[i] === b[j] && b[j] === b[k]);
+const mark = v => v === 1 ? 'X' : v === -1 ? 'O' : '';
+
+// ---------- worker (falls back to the main thread) ----------
+const src = $('core').textContent; let W; const hs = [];
+try { W = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); W.onmessage = e => hs.forEach(h => h(e.data)); }
+catch (e) { let inbox; const scope = { postMessage: d => setTimeout(() => hs.forEach(h => h(d)), 0), set onmessage(f) { inbox = f; } };
+  new Function('self', src)(scope); W = { postMessage: d => setTimeout(() => inbox({ data: d }), 0) }; }
+const on = h => hs.push(h);
+
+let running = false, games = 0, hist = [], replay = null;
+
+// ---------- chart ----------
+function draw() {
+  const s = $('chart'), Wd = $('fig').clientWidth, Hd = $('fig').clientHeight, small = Wd < 520;
+  const L = small ? 40 : 52, R = 14, T = 12, B = 34, w = Wd - L - R, h = Hd - T - B;
+  s.setAttribute('viewBox', `0 0 ${Wd} ${Hd}`);
+  const maxG = Math.max(500, hist.length ? hist[hist.length - 1].games : 0), X = g => L + g / maxG * w, Y = v => T + (1 - v) * h;
+  let o = '';
+  for (const v of [0, .25, .5, .75, 1]) o += `<line x1="${L}" x2="${Wd - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ECEEF2"/><text x="${L - 8}" y="${Y(v) + 5}" text-anchor="end" font-size="13" font-family="IBM Plex Mono, ui-monospace, monospace" fill="#5A5F6B">${v * 100}%</text>`;
+  o += `<line x1="${L}" x2="${Wd - R}" y1="${Y(1)}" y2="${Y(1)}" stroke="#16181D" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+  o += `<text x="${L}" y="${Hd - 8}" font-size="13" font-family="IBM Plex Mono, ui-monospace, monospace" fill="#5A5F6B">0</text><text x="${Wd - R}" y="${Hd - 8}" text-anchor="end" font-size="13" font-family="IBM Plex Mono, ui-monospace, monospace" fill="#5A5F6B">${fmt(maxG)} games</text>`;
+  const cols = { draw: '#16181D', block: '#C2510F', take: '#2557D6' };
+  for (const k of ['draw', 'block', 'take']) if (hist.length) o += `<path d="${hist.map((p, i) => `${i ? 'L' : 'M'}${X(p.games).toFixed(1)} ${Y(p[k]).toFixed(1)}`).join('')}" fill="none" stroke="${cols[k]}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s.innerHTML = o;
+  const l = hist[hist.length - 1];
+  if (l) $('chart').setAttribute('aria-label', `After ${fmt(l.games)} games it takes an open win ${pct(l.take)}, blocks ${pct(l.block)}, ties a perfect player ${pct(l.draw)}. A perfect player scores 100% on all three.`);
+}
+const ro = new ResizeObserver(draw); ro.observe($('fig'));
+
+on(m => {
+  if (m.type === 'tick') { games = m.games; $('sGames').textContent = fmt(games); $('explore').textContent = `Random moves while exploring ${Math.round(m.eps * 100)}%`; }
+  if (m.type === 'stats') {
+    if (m.games === 0) hist = []; hist.push(m);
+    $('sTake').textContent = pct(m.take); $('sBlock').textContent = pct(m.block); $('sDraw').textContent = pct(m.draw); draw();
+  }
+});
+
+// ---------- latest self-play game, replayed small in the chart's corner ----------
+const mc = Array.from({ length: 9 }, () => { const d = document.createElement('div'); $('mini').appendChild(d); return d; });
+let miniBusy = false, miniNext = null;
+function playMini(m) {
+  if (miniBusy) { miniNext = m; return; }
+  miniBusy = true; $('miniWrap').classList.add('on');
+  $('miniL').textContent = `self-play #${fmt(m.games)}`;
+  const b = Array(9).fill(0); let i = 0;
+  mc.forEach(c => { c.textContent = ''; c.className = ''; });
+  const showQ = q => { const best = q.reduce((bi, x, j) => (b[j] === 0 && (bi < 0 || x > q[bi]) ? j : bi), -1);
+    mc.forEach((c, j) => { if (b[j]) return; c.textContent = (q[j] >= 0 ? '+' : '') + q[j].toFixed(2); c.className = j === best ? 'qb' : 'q'; }); };
+  const clearQ = () => mc.forEach((c, j) => { if (!b[j]) { c.textContent = ''; c.className = ''; } });
+  const step = () => {
+    if (i < m.moves.length) { showQ(m.qs[i]);
+      setTimeout(() => { clearQ(); const p = i % 2 === 0 ? 1 : -1; b[m.moves[i]] = p; mc[m.moves[i]].textContent = mark(p); mc[m.moves[i]].className = mark(p); i++; setTimeout(step, 180); }, 420); }
+    else { const l = lineOf(b); if (l) l.forEach(k => mc[k].classList.add('w' + mark(b[l[0]])));
+      setTimeout(() => { miniBusy = false; if (miniNext && running) { const n = miniNext; miniNext = null; playMini(n); } }, 700); }
+  };
+  step();
+}
+on(m => { if (m.type === 'selfplay' && running) playMini(m); });
+
+// ---------- board ----------
+const cells = Array.from({ length: 9 }, (_, i) => { const b = document.createElement('button'); b.type = 'button'; b.onclick = () => humanMove(i); $('board').appendChild(b); return b; });
+let pg = { b: Array(9).fill(0), ai: -1, over: false, q: null };
+const tally = { you: 0, ai: 0, tie: 0 };
+function paint(b, opts = {}) {
+  const l = lineOf(b);
+  cells.forEach((c, i) => {
+    const v = b[i]; c.textContent = mark(v); c.className = mark(v);
+    if (l && l.includes(i)) c.classList.add(b[l[0]] === (opts.good ?? 1) ? 'win' : 'lose');
+    c.disabled = opts.locked || pg.over || v !== 0;
+    if (!v && opts.q) { const best = opts.q.reduce((bi, x, j) => (b[j] === 0 && (bi < 0 || x > opts.q[bi]) ? j : bi), -1);
+      const s = document.createElement('small'); s.textContent = (opts.q[i] >= 0 ? '+' : '') + opts.q[i].toFixed(2); c.appendChild(s); if (i === best) c.classList.add('best'); }
+    c.setAttribute('aria-label', `Square ${i + 1}${v ? ', ' + mark(v) : ', empty'}`);
+  });
+}
+function setPlayable(yes) { ['newGame', 'side', 'showQ'].forEach(id => $(id).disabled = !yes); }
+function renderPlay(q) { const mine = !q && $('showQ').checked && !pg.over && pg.q ? pg.q : null; $('board').classList.toggle('pv', !!(q || mine)); paint(pg.b, { q: q || mine, good: -pg.ai, locked: !!q }); $('tally').textContent = `You ${tally.you} · Network ${tally.ai} · Ties ${tally.tie}`; }
+function checkEnd() {
+  const l = lineOf(pg.b);
+  if (l) { pg.over = true; if (pg.b[l[0]] === pg.ai) { tally.ai++; $('bstat').textContent = 'The network wins.'; } else { tally.you++; $('bstat').textContent = 'You win! Let it practice more.'; } return true; }
+  if (pg.b.every(v => v)) { pg.over = true; tally.tie++; $('bstat').textContent = 'Tie. That is the best anyone can do against perfect play.'; return true; }
+  return false;
+}
+function askAI() { $('bstat').textContent = 'Thinking…'; W.postMessage({ cmd: 'move', board: pg.b, p: pg.ai }); }
+let pending = null;
+function askScores() { pg.q = null; W.postMessage({ cmd: 'scores', board: pg.b, p: -pg.ai }); }
+on(m => {
+  if (running) return;
+  if (m.type === 'scores') { pg.q = m.q; if (pgTurnIsHuman() && !pg.over) renderPlay(); }
+  if (m.type === 'move' && !pg.over) {
+    const g = pg; $('bstat').textContent = 'Its predicted reward for each square…'; renderPlay(m.q);
+    clearTimeout(pending);
+    pending = setTimeout(() => { if (g !== pg || running) return; pg.b[m.a] = pg.ai; if (!checkEnd()) { $('bstat').textContent = 'Your move.'; askScores(); } renderPlay(); }, 1000);
+  }
+});
+function humanMove(i) { if (running || pg.over || pg.b[i] || pending && !pgTurnIsHuman()) return; pg.b[i] = -pg.ai; pg.q = null; if (!checkEnd()) askAI(); renderPlay(); }
+function pgTurnIsHuman() { const n = pg.b.filter(v => v).length; return (n % 2 === 0 ? 1 : -1) === -pg.ai; }
+function newGame() {
+  clearTimeout(pending); pending = null;
+  pg = { b: Array(9).fill(0), ai: pg.ai, over: false, q: null };
+  $('mode').innerHTML = `You are <b style="color:${pg.ai === 1 ? 'var(--orange)' : 'var(--blue)'}">${mark(-pg.ai)}</b>. The network plays with what it has learned in ${fmt(games)} games.`;
+  $('bstat').textContent = pg.ai === 1 ? '' : 'Your move.'; renderPlay();
+  if (pg.ai === 1) askAI(); else askScores();
+}
+$('newGame').onclick = newGame;
+$('showQ').onchange = () => renderPlay();
+$('side').onclick = () => { pg.ai = -pg.ai; $('side').textContent = pg.ai === 1 ? 'You go first' : 'Let it go first'; newGame(); };
+
+// ---------- watching sample games while it learns ----------
+on(m => {
+  if (m.type !== 'sample' || !running) return;
+  let i = 0; const b = Array(9).fill(0);
+  $('mode').innerHTML = `Watching it play a random opponent, after <b>${fmt(m.games)}</b> games of practice. It is <b>${mark(m.me)}</b>.`;
+  $('bstat').textContent = '';
+  const step = () => {
+    if (!running) return;
+    if (i < m.moves.length) { $('board').classList.remove('pv'); b[m.moves[i]] = i % 2 === 0 ? 1 : -1; i++; paint(b, { locked: true, good: m.me }); replay = setTimeout(step, 380); }
+    else { $('bstat').textContent = m.result === 1 ? 'It wins' : m.result === -1 ? 'It loses' : 'Tie'; replay = setTimeout(() => W.postMessage({ cmd: 'sample' }), 1300); }
+  };
+  step();
+});
+
+function setRunning(r) {
+  running = r; clearTimeout(replay);
+  $('run').textContent = r ? 'Pause learning' : 'Start learning';
+  $('run').className = 'btn ' + (r ? 'stop' : 'go');
+  setPlayable(!r);
+  W.postMessage({ cmd: r ? 'run' : 'pause' });
+  if (r) W.postMessage({ cmd: 'sample' });
+  else { $('bstat').textContent = ''; newGame(); }
+}
+$('run').onclick = () => setRunning(!running);
+$('speed').onchange = e => W.postMessage({ cmd: 'speed', gps: +e.target.value });
+$('reset').onclick = () => { setRunning(false); hist = []; draw(); W.postMessage({ cmd: 'reset', seed: Math.floor(Math.random() * 1e9) }); setTimeout(newGame, 50); };
+
+W.postMessage({ cmd: 'speed', gps: 20 });
+W.postMessage({ cmd: 'init', seed: Math.floor(Math.random() * 1e9) });
+setPlayable(true); newGame(); draw();
+}
+</script>
+</body>
+</html>
