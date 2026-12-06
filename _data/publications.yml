@@ -1,12 +1,12 @@
 # Generated from Google Scholar by scripts/update_stats.rb (daily via GitHub Actions).
 # Don't edit by hand. To fix a paper, edit it on your Scholar profile.
 profile: https://scholar.google.com/citations?user=Bj9GEfkAAAAJ
-updated: '2026-12-03T12:42:54Z'
+updated: '2026-12-06T18:46:48Z'
 metrics:
   since: 2021
   citations:
-    all: 212
-    since: 208
+    all: 214
+    since: 210
   h_index:
     all: 8
     since: 8
@@ -27,7 +27,7 @@ citations_by_year:
 - year: 2025
   citations: 80
 - year: 2026
-  citations: 93
+  citations: 95
 papers:
 - title: Augmenting LLM-Based Agents for Improved Performance in Pentesting and Commissioning
     Operational Technology in Critical Infrastructure
@@ -89,6 +89,12 @@ papers:
   year: 2026
   cited_by: 0
   url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:YFjsv_pBGBYC
+- title: LLM-Guided Cyber-Physical Attack Path Identification in Smart Grids
+  authors: R Atat, A Elshazly, M Ismail, J Roberts
+  venue: Arxiv; accepted for publication in IECON
+  year: 2026
+  cited_by: 0
+  url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:BqipwSGYUEgC
 - title: Multimodal Language Model Vision Analysis for Leader Drone Identification
     in Adversarial Swarms
   authors: M Soare, A Elshazly, J Roberts, M Ismail
@@ -220,7 +226,7 @@ papers:
   authors: R Umphrey, J Roberts, L Roberts
   venue: 4th International Conference on Natural Language Processing for Digital …
   year: 2024
-  cited_by: 15
+  cited_by: 16
   url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:hqOjcs7Dif8C
 - title: Large language model recall uncertainty is modulated by the fan effect
   authors: J Roberts, K Moore, T Pham, O Ewaleifoh, D Fisher
@@ -252,7 +258,7 @@ papers:
   authors: J Roberts
   venue: 2024 International Joint Conference on Neural Networks (IJCNN), 1--8
   year: 2023
-  cited_by: 70
+  cited_by: 71
   url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:Tyk-4Ss8FVUC
 - title: Finding an Equilibrium in the Traveler's Dilemma with Fuzzy Weak Domination
   authors: J Roberts

@@ -2,12 +2,12 @@
 # targets and manual numbers live in _data/goals.yml.
 year: 2026
 publications:
-  papers_this_year: 15
-  papers_total: 41
-  citations: 212
+  papers_this_year: 16
+  papers_total: 42
+  citations: 214
   source: Google Scholar
-  updated: '2026-12-03T12:42:54Z'
+  updated: '2026-12-06T18:46:48Z'
 strava:
-  miles_this_year: 773.9
-  activities: 310
-  updated: '2026-12-03T12:42:54Z'
+  miles_this_year: 778.8
+  activities: 312
+  updated: '2026-12-06T18:46:48Z'
