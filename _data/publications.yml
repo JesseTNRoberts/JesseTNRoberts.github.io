@@ -1,12 +1,12 @@
 # Generated from Google Scholar by scripts/update_stats.rb (daily via GitHub Actions).
 # Don't edit by hand. To fix a paper, edit it on your Scholar profile.
 profile: https://scholar.google.com/citations?user=Bj9GEfkAAAAJ
-updated: '2026-12-08T21:58:46Z'
+updated: '2026-12-11T03:38:17Z'
 metrics:
   since: 2021
   citations:
-    all: 214
-    since: 210
+    all: 215
+    since: 211
   h_index:
     all: 8
     since: 8
@@ -25,7 +25,7 @@ citations_by_year:
 - year: 2024
   citations: 29
 - year: 2025
-  citations: 80
+  citations: 81
 - year: 2026
   citations: 95
 papers:
@@ -43,12 +43,6 @@ papers:
   year: 2026
   cited_by: 0
   url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:bEWYMUwI8FkC
-- title: Exploitation Is All You Need… for Exploration
-  authors: M Rentschler, J Roberts
-  venue: 2026 International Joint Conference on Neural Networks (IJCNN), 1-6
-  year: 2026
-  cited_by: 5
-  url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:7PzlFSSx8tAC
 - title: Generation and Validation of Configuration Management Code for Cyber Range
     Environments Using Large Language Models
   authors: T Lee, M Ismail, J Roberts
@@ -156,6 +150,12 @@ papers:
   year: 2025
   cited_by: 1
   url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:qUcmZB5y_30C
+- title: Exploitation is all you need... for exploration
+  authors: M Rentschler, J Roberts
+  venue: arXiv preprint arXiv:2508.01287
+  year: 2025
+  cited_by: 5
+  url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:7PzlFSSx8tAC
 - title: 'Harnessing the Power of AI in Honors: Equipping Students to Leverage Tools
     Effectively'
   authors: L Roberts, J Roberts
@@ -226,7 +226,7 @@ papers:
   authors: R Umphrey, J Roberts, L Roberts
   venue: 4th International Conference on Natural Language Processing for Digital …
   year: 2024
-  cited_by: 16
+  cited_by: 17
   url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:hqOjcs7Dif8C
 - title: Large language model recall uncertainty is modulated by the fan effect
   authors: J Roberts, K Moore, T Pham, O Ewaleifoh, D Fisher
