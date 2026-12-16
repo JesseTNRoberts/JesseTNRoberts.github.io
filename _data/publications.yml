@@ -1,12 +1,12 @@
 # Generated from Google Scholar by scripts/update_stats.rb (daily via GitHub Actions).
 # Don't edit by hand. To fix a paper, edit it on your Scholar profile.
 profile: https://scholar.google.com/citations?user=Bj9GEfkAAAAJ
-updated: '2026-12-15T07:46:19Z'
+updated: '2026-12-16T04:47:23Z'
 metrics:
   since: 2021
   citations:
-    all: 217
-    since: 213
+    all: 218
+    since: 214
   h_index:
     all: 8
     since: 8
@@ -27,7 +27,7 @@ citations_by_year:
 - year: 2025
   citations: 80
 - year: 2026
-  citations: 98
+  citations: 99
 papers:
 - title: Augmenting LLM-Based Agents for Improved Performance in Pentesting and Commissioning
     Operational Technology in Critical Infrastructure
@@ -83,12 +83,6 @@ papers:
   year: 2026
   cited_by: 0
   url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:iH-uZ7U-co4C
-- title: LLM-Guided Cyber-Physical Attack Path Identification in Smart Grids
-  authors: A Elshazly, J Roberts, R Atat, M Ismail
-  venue: arXiv preprint arXiv:2611.24765
-  year: 2026
-  cited_by: 0
-  url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:YFjsv_pBGBYC
 - title: LLM-Guided Cyber-Physical Attack Path Identification in Smart Grids
   authors: R Atat, A Elshazly, M Ismail, J Roberts
   venue: Arxiv; accepted for publication in IECON
@@ -258,7 +252,7 @@ papers:
   authors: J Roberts
   venue: 2024 International Joint Conference on Neural Networks (IJCNN), 1--8
   year: 2023
-  cited_by: 72
+  cited_by: 73
   url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:Tyk-4Ss8FVUC
 - title: Finding an Equilibrium in the Traveler's Dilemma with Fuzzy Weak Domination
   authors: J Roberts
