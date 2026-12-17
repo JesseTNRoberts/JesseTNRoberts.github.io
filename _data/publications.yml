@@ -1,7 +1,7 @@
 # Generated from Google Scholar by scripts/update_stats.rb (daily via GitHub Actions).
 # Don't edit by hand. To fix a paper, edit it on your Scholar profile.
 profile: https://scholar.google.com/citations?user=Bj9GEfkAAAAJ
-updated: '2026-12-16T04:47:23Z'
+updated: '2026-12-17T16:43:02Z'
 metrics:
   since: 2021
   citations:
@@ -25,9 +25,9 @@ citations_by_year:
 - year: 2024
   citations: 29
 - year: 2025
-  citations: 80
+  citations: 79
 - year: 2026
-  citations: 99
+  citations: 100
 papers:
 - title: Augmenting LLM-Based Agents for Improved Performance in Pentesting and Commissioning
     Operational Technology in Critical Infrastructure
