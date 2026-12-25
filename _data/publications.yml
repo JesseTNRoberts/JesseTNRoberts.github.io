@@ -1,12 +1,12 @@
 # Generated from Google Scholar by scripts/update_stats.rb (daily via GitHub Actions).
 # Don't edit by hand. To fix a paper, edit it on your Scholar profile.
 profile: https://scholar.google.com/citations?user=Bj9GEfkAAAAJ
-updated: '2026-12-24T17:20:49Z'
+updated: '2026-12-25T17:16:14Z'
 metrics:
   since: 2021
   citations:
-    all: 218
-    since: 214
+    all: 219
+    since: 215
   h_index:
     all: 8
     since: 8
@@ -27,7 +27,7 @@ citations_by_year:
 - year: 2025
   citations: 79
 - year: 2026
-  citations: 100
+  citations: 101
 papers:
 - title: Augmenting LLM-Based Agents for Improved Performance in Pentesting and Commissioning
     Operational Technology in Critical Infrastructure
@@ -189,7 +189,7 @@ papers:
   authors: E Brown, J Roberts, D Talbert
   venue: American Society of Engineering Education
   year: 2025
-  cited_by: 4
+  cited_by: 5
   url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:ZeXyd9-uunAC
 - title: A Theoretical & Empirical Analysis of Transformer Language Model Behavior
   authors: JTN Roberts
