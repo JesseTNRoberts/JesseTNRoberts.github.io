@@ -1,12 +1,12 @@
 # Generated from Google Scholar by scripts/update_stats.rb (daily via GitHub Actions).
 # Don't edit by hand. To fix a paper, edit it on your Scholar profile.
 profile: https://scholar.google.com/citations?user=Bj9GEfkAAAAJ
-updated: '2026-12-26T16:29:15Z'
+updated: '2026-12-27T17:00:05Z'
 metrics:
   since: 2021
   citations:
-    all: 220
-    since: 216
+    all: 221
+    since: 217
   h_index:
     all: 8
     since: 8
@@ -27,7 +27,7 @@ citations_by_year:
 - year: 2025
   citations: 79
 - year: 2026
-  citations: 102
+  citations: 103
 papers:
 - title: Augmenting LLM-Based Agents for Improved Performance in Pentesting and Commissioning
     Operational Technology in Critical Infrastructure
@@ -81,7 +81,7 @@ papers:
   authors: K Rainey, J Roberts
   venue: arXiv preprint arXiv:2606.03814
   year: 2026
-  cited_by: 0
+  cited_by: 1
   url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:iH-uZ7U-co4C
 - title: LLM-Guided Cyber-Physical Attack Path Identification in Smart Grids
   authors: R Atat, A Elshazly, M Ismail, J Roberts
