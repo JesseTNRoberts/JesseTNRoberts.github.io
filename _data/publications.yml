@@ -1,12 +1,12 @@
 # Generated from Google Scholar by scripts/update_stats.rb (daily via GitHub Actions).
 # Don't edit by hand. To fix a paper, edit it on your Scholar profile.
 profile: https://scholar.google.com/citations?user=Bj9GEfkAAAAJ
-updated: '2027-01-01T18:19:41Z'
+updated: '2027-01-02T16:57:27Z'
 metrics:
   since: 2022
   citations:
-    all: 221
-    since: 217
+    all: 223
+    since: 219
   h_index:
     all: 8
     since: 8
@@ -27,7 +27,9 @@ citations_by_year:
 - year: 2025
   citations: 79
 - year: 2026
-  citations: 103
+  citations: 104
+- year: 2027
+  citations: 2
 papers:
 - title: Augmenting LLM-Based Agents for Improved Performance in Pentesting and Commissioning
     Operational Technology in Critical Infrastructure
@@ -163,7 +165,7 @@ papers:
   venue: 2025 IEEE 15th Annual Computing and Communication Workshop and Conference
     …
   year: 2025
-  cited_by: 25
+  cited_by: 26
   url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:0EnyYjriUFMC
 - title: LLMs as Agentic Cooperative Players in Multiplayer UNO
   authors: YR Matinez, J Roberts
@@ -220,7 +222,7 @@ papers:
   authors: R Umphrey, J Roberts, L Roberts
   venue: 4th International Conference on Natural Language Processing for Digital …
   year: 2024
-  cited_by: 17
+  cited_by: 18
   url: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Bj9GEfkAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Bj9GEfkAAAAJ:hqOjcs7Dif8C
 - title: Large language model recall uncertainty is modulated by the fan effect
   authors: J Roberts, K Moore, T Pham, O Ewaleifoh, D Fisher
